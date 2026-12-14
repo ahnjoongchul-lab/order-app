@@ -302,7 +302,6 @@
     localStorage.setItem('rest_staff_list', JSON.stringify(staffList));
     localStorage.setItem('rest_selected_staff', selectedStaff);
   }
-
   function renderStaff() {
     const container = document.getElementById('staff-chips');
     container.innerHTML = '';
@@ -351,7 +350,6 @@
     DISPLAY_DAYS.forEach(d => {
       tabs.push({ key: d, label: `${DAYS_KR[d]}요일` });
     });
-
     bar.innerHTML = '';
     tabs.forEach(t => {
       const btn = document.createElement('button');
@@ -410,6 +408,7 @@
       grid.appendChild(card);
     });
   }
+
   function renderNewSupDays() {
     const container = document.getElementById('new-sup-days');
     container.innerHTML = '';
@@ -444,7 +443,6 @@
     nameInput.value = ''; phoneInput.value = ''; cutoffInput.value = ''; noteInput.value = '';
     saveData(); renderHome();
   }
-
   function openSupplier(id) {
     currentSupId = id;
     const sup = suppliers.find(s => s.id === id);
@@ -606,19 +604,15 @@
     const selected = sup.items.filter(i => i.qty > 0);
     if (selected.length === 0) return alert('주문할 품목의 수량을 1개 이상 선택해 주세요.');
     const text = buildOrderMessage(sup, selected);
-
     sup.ordered = true;
     saveData();
     if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-
     const cleanPhone = (sup.phone || '').replace(/[^0-9+]/g, '');
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     const sep = isIOS ? '&' : '?';
-    const smsUrl = cleanPhone
+    window.location.href = cleanPhone
       ? `sms:${cleanPhone}${sep}body=${encodeURIComponent(text)}`
       : `sms:${sep}body=${encodeURIComponent(text)}`;
-
-    window.location.href = smsUrl;
   }
 
   function sendOrder() {
@@ -626,11 +620,9 @@
     const selected = sup.items.filter(i => i.qty > 0);
     if (selected.length === 0) return alert('주문할 품목의 수량을 1개 이상 선택해 주세요.');
     const text = buildOrderMessage(sup, selected);
-
     sup.ordered = true;
     saveData();
     if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-
     if (navigator.share) {
       navigator.share({ text: text }).catch(() => {});
     } else {
@@ -653,9 +645,7 @@
       days: s.days, cutoff: s.cutoff, deliveryNote: s.deliveryNote,
       items: s.items.map(i => ({ id: i.id, name: i.name, unit: i.unit, qty: 0 }))
     }));
-    const payload = {
-      kr: storeNameKR, en: storeNameEN, staff: staffList, suppliers: cleanSuppliers
-    };
+    const payload = { kr: storeNameKR, en: storeNameEN, staff: staffList, suppliers: cleanSuppliers };
     const jsonStr = JSON.stringify(payload);
     navigator.clipboard.writeText(jsonStr).then(() => {
       showToast('설정 코드가 복사되었습니다! 카톡에 붙여넣으세요.');
@@ -667,3 +657,32 @@
   function importSettingsData() {
     const raw = document.getElementById('sync-input').value.trim();
     if (!raw) return alert('전달받은 설정 코드를 붙여넣어 주세요.');
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.suppliers)) throw new Error('Invalid format');
+      if (!confirm('현재 폰의 거래처와 품목 목록을 전달받은 설정으로 덮어쓸까요?')) return;
+      suppliers = parsed.suppliers;
+      if (parsed.kr) storeNameKR = parsed.kr;
+      if (parsed.en) storeNameEN = parsed.en;
+      if (Array.isArray(parsed.staff)) staffList = parsed.staff;
+      saveData(); saveSettings();
+      document.getElementById('store-name-kr').value = storeNameKR;
+      document.getElementById('store-name-en').value = storeNameEN;
+      renderStaff(); renderHome(); closeSyncModal();
+      showToast('설정이 성공적으로 적용되었습니다!');
+    } catch (e) {
+      alert('올바르지 않은 설정 코드입니다. 카톡으로 받은 코드 전체를 빠짐없이 복사했는지 확인해 주세요.');
+    }
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    if (msg) toast.innerText = msg;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2500);
+  }
+
+  init();
+</script>
+</body>
+</html>
