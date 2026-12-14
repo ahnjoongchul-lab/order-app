@@ -84,23 +84,28 @@
   .btn-copy { flex: 2; background: var(--success); color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; }
   .btn-reset { flex: 1; background: #333; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; }
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
-  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
   .modal h3 { font-size: 1.1rem; }
-  .modal input { width: 100%; background: #121212; border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 8px; font-size: 0.95rem; }
+  .modal input, .modal textarea { width: 100%; background: #121212; border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 8px; font-size: 0.9rem; }
+  .modal textarea { height: 90px; resize: none; font-family: monospace; font-size: 0.8rem; }
   .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
-  .modal-actions button { padding: 8px 14px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+  .modal-actions button { padding: 9px 14px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
   .btn-cancel { background: #333; color: #fff; }
   .btn-save { background: var(--primary); color: #fff; }
+  .btn-export { background: var(--success); color: #fff; width: 100%; padding: 11px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
   .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--success); color: #fff; padding: 10px 20px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; display: none; z-index: 999; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
 </style>
 </head>
 <body>
-<div id="toast" class="toast">주문 내역이 복사되었습니다!</div>
+<div id="toast" class="toast">복사되었습니다!</div>
 
 <div id="home-view">
   <header>
     <h1>📦 거래처별 발주 관리</h1>
-    <button class="btn-sm" onclick="resetAllOrders()">전체 초기화</button>
+    <div style="display:flex; gap:6px;">
+      <button class="btn-sm" style="border-color:var(--primary); color:#93c5fd;" onclick="openSyncModal()">설정 공유</button>
+      <button class="btn-sm" onclick="resetAllOrders()">초기화</button>
+    </div>
   </header>
 
   <div class="store-box">
@@ -190,6 +195,21 @@
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeEditModal()">취소</button>
       <button class="btn-save" onclick="saveEditedItem()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="sync-modal" class="modal-backdrop">
+  <div class="modal">
+    <h3>📲 직원과 목록 공유하기</h3>
+    <p style="font-size:0.8rem; color:var(--subtext); line-height:1.4;">1. 내 폰의 거래처·품목·직원 목록을 복사해 카톡으로 보내세요.</p>
+    <button class="btn-export" onclick="exportSettingsData()">📤 내 설정 복사하기 (카톡 전송용)</button>
+    <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;">
+    <p style="font-size:0.8rem; color:var(--subtext); line-height:1.4;">2. 카톡으로 받은 설정 코드를 아래에 붙여넣고 불러오세요.</p>
+    <textarea id="sync-input" placeholder="여기에 전달받은 코드를 길게 눌러 붙여넣기 하세요..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeSyncModal()">닫기</button>
+      <button class="btn-save" onclick="importSettingsData()">📥 설정 불러오기</button>
     </div>
   </div>
 </div>
@@ -569,17 +589,68 @@
       if (storeNameEN) text += `\n${storeNameEN}`;
     }
     navigator.clipboard.writeText(text).then(() => {
-      sup.ordered = true; saveData(); showToast();
+      sup.ordered = true; saveData(); showToast('주문 내역이 복사되었습니다!');
     }).catch(() => {
       prompt('아래 텍스트를 복사하세요:', text);
       sup.ordered = true; saveData();
     });
   }
 
-  function showToast() {
+  function openSyncModal() {
+    document.getElementById('sync-input').value = '';
+    document.getElementById('sync-modal').style.display = 'flex';
+  }
+
+  function closeSyncModal() {
+    document.getElementById('sync-modal').style.display = 'none';
+  }
+
+  function exportSettingsData() {
+    const cleanSuppliers = suppliers.map(s => ({
+      id: s.id, name: s.name, lang: s.lang, ordered: false,
+      days: s.days, cutoff: s.cutoff, deliveryNote: s.deliveryNote,
+      items: s.items.map(i => ({ id: i.id, name: i.name, unit: i.unit, qty: 0 }))
+    }));
+    const payload = {
+      kr: storeNameKR, en: storeNameEN, staff: staffList, suppliers: cleanSuppliers
+    };
+    const jsonStr = JSON.stringify(payload);
+    navigator.clipboard.writeText(jsonStr).then(() => {
+      showToast('설정 코드가 복사되었습니다! 카톡에 붙여넣으세요.');
+    }).catch(() => {
+      prompt('아래 코드를 전체 복사해 카톡으로 보내세요:', jsonStr);
+    });
+  }
+
+  function importSettingsData() {
+    const raw = document.getElementById('sync-input').value.trim();
+    if (!raw) return alert('전달받은 설정 코드를 붙여넣어 주세요.');
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.suppliers)) throw new Error('Invalid format');
+      if (!confirm('현재 폰의 거래처와 품목 목록을 전달받은 설정으로 덮어쓸까요?')) return;
+      suppliers = parsed.suppliers;
+      if (parsed.kr) storeNameKR = parsed.kr;
+      if (parsed.en) storeNameEN = parsed.en;
+      if (Array.isArray(parsed.staff)) staffList = parsed.staff;
+      saveData();
+      saveSettings();
+      document.getElementById('store-name-kr').value = storeNameKR;
+      document.getElementById('store-name-en').value = storeNameEN;
+      renderStaff();
+      renderHome();
+      closeSyncModal();
+      showToast('설정이 성공적으로 적용되었습니다!');
+    } catch (e) {
+      alert('올바르지 않은 설정 코드입니다. 카톡으로 받은 코드 전체를 빠짐없이 복사했는지 확인해 주세요.');
+    }
+  }
+
+  function showToast(msg) {
     const toast = document.getElementById('toast');
+    if (msg) toast.innerText = msg;
     toast.style.display = 'block';
-    setTimeout(() => { toast.style.display = 'none'; }, 2000);
+    setTimeout(() => { toast.style.display = 'none'; }, 2500);
   }
 
   init();
