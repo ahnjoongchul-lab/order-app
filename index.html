@@ -15,22 +15,19 @@
     --primary: #3b82f6;
     --success: #10b981;
     --danger: #ef4444;
+    --warn: #f59e0b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 80px; }
-  
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
   header h1 { font-size: 1.25rem; font-weight: 700; }
   .btn-sm { background: #2c2c2c; color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
   .btn-sm:active { opacity: 0.7; }
-
-  .store-box { background: var(--card); padding: 12px; border-radius: 10px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--border); }
+  .store-box { background: var(--card); padding: 12px; border-radius: 10px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--border); }
   .store-row { display: flex; gap: 8px; }
   .store-field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
   .store-field label { font-size: 0.75rem; color: var(--subtext); }
   .store-field input { width: 100%; background: #121212; border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 0.95rem; }
-  
-  /* 발송자 선택 영역 */
   .staff-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .staff-chip { display: inline-flex; align-items: center; gap: 6px; background: #2a2a2a; border: 1px solid var(--border); color: #ddd; padding: 7px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
   .staff-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -38,53 +35,68 @@
   .staff-add-row { display: flex; gap: 6px; margin-top: 4px; }
   .staff-add-row input { flex: 1; background: #121212; border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; }
   .staff-add-row button { background: #333; color: #fff; border: 1px solid var(--border); padding: 0 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; }
-
+  .day-filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; -webkit-overflow-scrolling: touch; }
+  .day-filter-bar::-webkit-scrollbar { display: none; }
+  .filter-btn { background: var(--card); border: 1px solid var(--border); color: var(--subtext); padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .filter-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-  .supplier-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; position: relative; transition: 0.15s; }
+  .supplier-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; position: relative; transition: 0.15s; display: flex; flex-direction: column; gap: 4px; }
   .supplier-card.has-items { border-color: var(--primary); background: var(--card-active); }
   .supplier-card.ordered { border-color: var(--success); }
-  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
   .lang-badge { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #333; color: #ddd; }
   .lang-badge.EN { background: #1d4ed8; color: #fff; }
   .lang-badge.KR { background: #047857; color: #fff; }
   .status-badge { font-size: 0.75rem; color: var(--success); font-weight: 600; }
-  .supplier-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
-  .item-count { font-size: 0.85rem; color: var(--subtext); }
-
-  /* Detail View */
+  .supplier-name { font-size: 1.1rem; font-weight: 700; }
+  .supplier-rule { font-size: 0.75rem; color: #93c5fd; line-height: 1.35; }
+  .cutoff-badge { font-size: 0.72rem; font-weight: 600; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 2px; width: fit-content; }
+  .cutoff-ok { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+  .cutoff-late { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+  .item-count { font-size: 0.82rem; color: var(--subtext); margin-top: 2px; }
+  .day-select-group { display: flex; gap: 4px; flex-wrap: wrap; }
+  .day-toggle { background: #121212; border: 1px solid var(--border); color: var(--subtext); padding: 6px 9px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .day-toggle.selected { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
   #detail-view { display: none; }
-  .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .back-btn { background: none; border: none; color: var(--primary); font-size: 1rem; font-weight: 600; cursor: pointer; }
-  
+  .detail-rule-box { background: var(--card); padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .rule-input-row { display: flex; gap: 8px; align-items: center; }
+  .rule-input-row input { background: #121212; border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 0.85rem; }
   .item-row { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); }
-  .item-info { flex: 1; }
+  .item-info { flex: 1; padding-right: 8px; }
   .item-name { font-size: 1rem; font-weight: 600; }
   .item-unit { font-size: 0.8rem; color: var(--subtext); }
-  
-  .qty-controls { display: flex; align-items: center; gap: 10px; }
+  .qty-controls { display: flex; align-items: center; gap: 8px; }
   .qty-btn { width: 34px; height: 34px; border-radius: 8px; border: none; background: #333; color: #fff; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
   .qty-btn.plus { background: var(--primary); }
   .qty-val { min-width: 24px; text-align: center; font-size: 1.1rem; font-weight: 700; }
-
+  .edit-item { background: none; border: none; color: #9ca3af; margin-left: 6px; font-size: 0.95rem; cursor: pointer; padding: 4px; }
+  .del-item { background: none; border: none; color: var(--danger); margin-left: 2px; font-size: 0.85rem; cursor: pointer; padding: 4px; }
+  .add-sup-box { background: var(--card); padding: 12px; border-radius: 10px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
   .add-form { display: flex; gap: 6px; margin-top: 16px; background: var(--card); padding: 10px; border-radius: 10px; border: 1px solid var(--border); }
-  .add-form input, .add-form select { background: #121212; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 6px; font-size: 0.9rem; }
-  .add-form input[name="name"] { flex: 2; min-width: 0; }
+  .add-sup-row { display: flex; gap: 6px; }
+  .add-sup-row input, .add-sup-row select, .add-form input { background: #121212; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 6px; font-size: 0.9rem; }
+  .add-sup-row input[name="name"], .add-form input[name="name"] { flex: 2; min-width: 0; }
   .add-form input[name="unit"] { flex: 1; min-width: 0; }
-  .add-form button { background: var(--primary); color: #fff; border: none; padding: 0 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
-
+  .add-sup-row button, .add-form button { background: var(--primary); color: #fff; border: none; padding: 0 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
   .action-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #181818; padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 10px; max-width: 600px; margin: 0 auto; }
   .btn-copy { flex: 2; background: var(--success); color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; }
   .btn-reset { flex: 1; background: #333; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; }
-  
-  .del-item { background: none; border: none; color: var(--danger); margin-left: 10px; font-size: 0.85rem; cursor: pointer; padding: 4px; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; }
+  .modal h3 { font-size: 1.1rem; }
+  .modal input { width: 100%; background: #121212; border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 8px; font-size: 0.95rem; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .modal-actions button { padding: 8px 14px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+  .btn-cancel { background: #333; color: #fff; }
+  .btn-save { background: var(--primary); color: #fff; }
   .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--success); color: #fff; padding: 10px 20px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; display: none; z-index: 999; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
 </style>
 </head>
 <body>
-
 <div id="toast" class="toast">주문 내역이 복사되었습니다!</div>
 
-<!-- 홈 화면 (거래처 목록) -->
 <div id="home-view">
   <header>
     <h1>📦 거래처별 발주 관리</h1>
@@ -102,7 +114,6 @@
         <input type="text" id="store-name-en" onchange="saveSettings()">
       </div>
     </div>
-
     <div class="store-field">
       <label>발송자 선택 (터치하여 선택/해제)</label>
       <div id="staff-chips" class="staff-chips"></div>
@@ -113,24 +124,42 @@
     </div>
   </div>
 
+  <div id="day-filter-bar" class="day-filter-bar"></div>
   <div id="supplier-grid" class="grid"></div>
 
-  <div class="add-form">
-    <input type="text" id="new-sup-name" name="name" placeholder="새 거래처 이름">
-    <select id="new-sup-lang">
-      <option value="KR">KR (한국어)</option>
-      <option value="EN">EN (영어)</option>
-    </select>
-    <button onclick="addSupplier()">추가</button>
+  <div class="add-sup-box">
+    <div class="add-sup-row">
+      <input type="text" id="new-sup-name" name="name" placeholder="새 거래처 이름">
+      <select id="new-sup-lang">
+        <option value="KR">KR (한국어)</option>
+        <option value="EN">EN (영어)</option>
+      </select>
+      <button onclick="addSupplier()">추가</button>
+    </div>
+    <div style="font-size:0.78rem; color:var(--subtext);">주문 넣는 요일 선택:</div>
+    <div id="new-sup-days" class="day-select-group"></div>
+    <div class="rule-input-row">
+      <input type="time" id="new-sup-cutoff" title="마감 시간">
+      <input type="text" id="new-sup-note" style="flex:1;" placeholder="배송 규칙 메모 (예: 13시 전 주문시 익일배송)">
+    </div>
   </div>
 </div>
 
-<!-- 상세 화면 (품목 및 수량 체크) -->
 <div id="detail-view">
   <div class="detail-header">
     <button class="back-btn" onclick="showHome()">← 거래처 목록</button>
     <h2 id="detail-title" style="font-size:1.2rem;"></h2>
     <button class="btn-sm" style="color:var(--danger);" onclick="deleteCurrentSupplier()">업체삭제</button>
+  </div>
+
+  <div class="detail-rule-box">
+    <div style="font-size:0.78rem; color:var(--subtext);">📅 주문 넣는 요일 (터치하여 변경):</div>
+    <div id="detail-sup-days" class="day-select-group"></div>
+    <div class="rule-input-row">
+      <span style="font-size:0.8rem; color:var(--subtext); white-space:nowrap;">⏰ 마감:</span>
+      <input type="time" id="detail-sup-cutoff" onchange="updateSupplierRule()">
+      <input type="text" id="detail-sup-note" style="flex:1;" placeholder="배송 규칙 메모" onchange="updateSupplierRule()">
+    </div>
   </div>
 
   <div id="item-list"></div>
@@ -146,10 +175,32 @@
     <button class="btn-copy" onclick="copyOrderText()">📋 주문 내역 복사</button>
   </div>
 </div>
+
+<div id="edit-modal" class="modal-backdrop">
+  <div class="modal">
+    <h3>품목 정보 수정</h3>
+    <div>
+      <label style="font-size:0.8rem; color:var(--subtext); display:block; margin-bottom:4px;">품목명</label>
+      <input type="text" id="edit-item-name" placeholder="품목명 입력">
+    </div>
+    <div>
+      <label style="font-size:0.8rem; color:var(--subtext); display:block; margin-bottom:4px;">단위</label>
+      <input type="text" id="edit-item-unit" placeholder="단위 (예: box, kg, 망)">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEditModal()">취소</button>
+      <button class="btn-save" onclick="saveEditedItem()">저장</button>
+    </div>
+  </div>
+</div>
 <script>
+  const DAYS_KR = ['일', '월', '화', '수', '목', '금', '토'];
+  const DISPLAY_DAYS =;
+
   const DEFAULT_DATA = [
     {
       id: 'sup_1', name: 'sofresh', lang: 'KR', ordered: false,
+      days:, cutoff: '', deliveryNote: '다음날 배송',
       items: [
         { id: 'i1', name: '양파', unit: '망', qty: 0 },
         { id: 'i2', name: '대파', unit: '단', qty: 0 },
@@ -158,6 +209,7 @@
     },
     {
       id: 'sup_2', name: 'cowrock', lang: 'EN', ordered: false,
+      days:, cutoff: '13:00', deliveryNote: '13:00 전 주문시 익일배송',
       items: [
         { id: 'i4', name: 'Chicken Thigh', unit: 'box', qty: 0 },
         { id: 'i5', name: 'Beef Chuck Roll', unit: 'kg', qty: 0 },
@@ -166,6 +218,7 @@
     },
     {
       id: 'sup_3', name: 'CA', lang: 'KR', ordered: false,
+      days:, cutoff: '', deliveryNote: '월·수·금 배송',
       items: [
         { id: 'i7', name: '간장 (18L)', unit: '통', qty: 0 },
         { id: 'i8', name: '식용유 (20L)', unit: '통', qty: 0 },
@@ -174,6 +227,7 @@
     },
     {
       id: 'sup_4', name: '자연농장', lang: 'KR', ordered: false,
+      days:, cutoff: '', deliveryNote: '일 주문→월 / 수 주문→목',
       items: [
         { id: 'i10', name: '계란 (특란)', unit: '판', qty: 0 },
         { id: 'i11', name: '배추', unit: '망', qty: 0 },
@@ -183,16 +237,27 @@
   ];
 
   let suppliers = JSON.parse(localStorage.getItem('rest_suppliers')) || DEFAULT_DATA;
+  suppliers.forEach(s => {
+    if (!Array.isArray(s.days)) s.days =;
+    if (typeof s.cutoff !== 'string') s.cutoff = '';
+    if (typeof s.deliveryNote !== 'string') s.deliveryNote = '';
+  });
+
   let storeNameKR = localStorage.getItem('rest_store_name_kr') || '한우리';
   let storeNameEN = localStorage.getItem('rest_store_name_en') || 'Hanwoori';
   let staffList = JSON.parse(localStorage.getItem('rest_staff_list')) || ['Charles'];
   let selectedStaff = localStorage.getItem('rest_selected_staff') || 'Charles';
+  let activeFilter = 'ALL';
+  let newSupSelectedDays =;
   let currentSupId = null;
+  let editingItemId = null;
 
   function init() {
     document.getElementById('store-name-kr').value = storeNameKR;
     document.getElementById('store-name-en').value = storeNameEN;
     renderStaff();
+    renderFilterBar();
+    renderNewSupDays();
     renderHome();
   }
 
@@ -216,10 +281,7 @@
       const chip = document.createElement('div');
       chip.className = `staff-chip ${selectedStaff === name ? 'active' : ''}`;
       chip.onclick = () => selectStaff(name);
-      chip.innerHTML = `
-        <span>${selectedStaff === name ? '✔ ' : ''}${name}</span>
-        <span class="staff-del" onclick="deleteStaff(event, '${name}')">✕</span>
-      `;
+      chip.innerHTML = `<span>${selectedStaff === name ? '✔ ' : ''}${name}</span><span class="staff-del" onclick="deleteStaff(event, '${name}')">✕</span>`;
       container.appendChild(chip);
     });
   }
@@ -234,9 +296,7 @@
     const input = document.getElementById('new-staff-name');
     const name = input.value.trim();
     if (!name) return alert('추가할 직원 이름을 입력하세요.');
-    if (!staffList.includes(name)) {
-      staffList.push(name);
-    }
+    if (!staffList.includes(name)) staffList.push(name);
     selectedStaff = name;
     input.value = '';
     saveSettings();
@@ -252,51 +312,136 @@
     renderStaff();
   }
 
+  function renderFilterBar() {
+    const bar = document.getElementById('day-filter-bar');
+    const todayIdx = new Date().getDay();
+    const tabs = [
+      { key: 'ALL', label: '전체' },
+      { key: 'TODAY', label: `오늘 주문 (${DAYS_KR[todayIdx]})` },
+      ...DISPLAY_DAYS.map(d => ({ key: d, label: `${DAYS_KR[d]}요일` }))
+    ];
+    bar.innerHTML = '';
+    tabs.forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = `filter-btn ${activeFilter === t.key ? 'active' : ''}`;
+      btn.innerText = t.label;
+      btn.onclick = () => { activeFilter = t.key; renderFilterBar(); renderHome(); };
+      bar.appendChild(btn);
+    });
+  }
+
+  function formatDaysLabel(days) {
+    if (!days || days.length === 0) return '요일 미지정';
+    if (days.length === 7) return '매일 주문';
+    return DISPLAY_DAYS.filter(d => days.includes(d)).map(d => DAYS_KR[d]).join('·') + ' 주문';
+  }
+
+  function getCutoffBadge(sup, todayIdx) {
+    if (!sup.cutoff) return '';
+    if (!sup.days.includes(todayIdx)) return `<span class="cutoff-badge cutoff-ok">⏰ ${sup.cutoff} 마감</span>`;
+    const now = new Date();
+    const [h, m] = sup.cutoff.split(':').map(Number);
+    const isBefore = (now.getHours() * 60 + now.getMinutes()) <= (h * 60 + m);
+    return isBefore
+      ? `<span class="cutoff-badge cutoff-ok">⏰ 오늘 ${sup.cutoff} 마감</span>`
+      : `<span class="cutoff-badge cutoff-late">⚠️ ${sup.cutoff} 마감 지남</span>`;
+  }
+
   function renderHome() {
     const grid = document.getElementById('supplier-grid');
     grid.innerHTML = '';
-    suppliers.forEach(sup => {
+    const todayIdx = new Date().getDay();
+    const filtered = suppliers.filter(sup => {
+      if (activeFilter === 'ALL') return true;
+      if (activeFilter === 'TODAY') return sup.days.includes(todayIdx);
+      return sup.days.includes(activeFilter);
+    });
+    if (filtered.length === 0) {
+      grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:var(--subtext); padding:24px 0;">해당 요일에 주문 예정인 거래처가 없습니다.</p>';
+      return;
+    }
+    filtered.forEach(sup => {
       const selectedCount = sup.items.filter(i => i.qty > 0).length;
       const card = document.createElement('div');
       card.className = `supplier-card ${selectedCount > 0 ? 'has-items' : ''} ${sup.ordered ? 'ordered' : ''}`;
       card.onclick = () => openSupplier(sup.id);
       card.innerHTML = `
-        <div class="card-top">
-          <span class="lang-badge ${sup.lang}">${sup.lang}</span>
-          ${sup.ordered ? '<span class="status-badge">✔ 발주완료</span>' : ''}
-        </div>
+        <div class="card-top"><span class="lang-badge ${sup.lang}">${sup.lang}</span>${sup.ordered ? '<span class="status-badge">✔ 발주완료</span>' : ''}</div>
         <div class="supplier-name">${sup.name}</div>
+        <div class="supplier-rule">📅 ${formatDaysLabel(sup.days)}</div>
+        ${sup.deliveryNote ? `<div class="supplier-rule" style="color:#6ee7b7;">🚚 ${sup.deliveryNote}</div>` : ''}
+        ${getCutoffBadge(sup, todayIdx)}
         <div class="item-count">${selectedCount > 0 ? `<strong style="color:#60a5fa;">${selectedCount}개 선택됨</strong>` : `총 ${sup.items.length}개 품목`}</div>
       `;
       grid.appendChild(card);
+    });
+  }
+  function renderNewSupDays() {
+    const container = document.getElementById('new-sup-days');
+    container.innerHTML = '';
+    DISPLAY_DAYS.forEach(d => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `day-toggle ${newSupSelectedDays.includes(d) ? 'selected' : ''}`;
+      btn.innerText = DAYS_KR[d];
+      btn.onclick = () => {
+        newSupSelectedDays = newSupSelectedDays.includes(d)
+          ? newSupSelectedDays.filter(x => x !== d)
+          : [...newSupSelectedDays, d];
+        renderNewSupDays();
+      };
+      container.appendChild(btn);
     });
   }
 
   function addSupplier() {
     const nameInput = document.getElementById('new-sup-name');
     const langSelect = document.getElementById('new-sup-lang');
+    const cutoffInput = document.getElementById('new-sup-cutoff');
+    const noteInput = document.getElementById('new-sup-note');
     const name = nameInput.value.trim();
     if (!name) return alert('거래처 이름을 입력하세요.');
-    
     suppliers.push({
-      id: 'sup_' + Date.now(),
-      name: name,
-      lang: langSelect.value,
-      ordered: false,
-      items: []
+      id: 'sup_' + Date.now(), name: name, lang: langSelect.value, ordered: false,
+      days: [...newSupSelectedDays], cutoff: cutoffInput.value, deliveryNote: noteInput.value.trim(), items: []
     });
-    nameInput.value = '';
-    saveData();
-    renderHome();
+    nameInput.value = ''; cutoffInput.value = ''; noteInput.value = '';
+    saveData(); renderHome();
   }
 
   function openSupplier(id) {
     currentSupId = id;
     const sup = suppliers.find(s => s.id === id);
     document.getElementById('detail-title').innerText = `${sup.name} (${sup.lang})`;
+    document.getElementById('detail-sup-cutoff').value = sup.cutoff || '';
+    document.getElementById('detail-sup-note').value = sup.deliveryNote || '';
     document.getElementById('home-view').style.display = 'none';
     document.getElementById('detail-view').style.display = 'block';
-    renderItems();
+    renderDetailDays(); renderItems();
+  }
+
+  function updateSupplierRule() {
+    const sup = suppliers.find(s => s.id === currentSupId);
+    sup.cutoff = document.getElementById('detail-sup-cutoff').value;
+    sup.deliveryNote = document.getElementById('detail-sup-note').value.trim();
+    saveData();
+  }
+
+  function renderDetailDays() {
+    const sup = suppliers.find(s => s.id === currentSupId);
+    const container = document.getElementById('detail-sup-days');
+    container.innerHTML = '';
+    DISPLAY_DAYS.forEach(d => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `day-toggle ${sup.days.includes(d) ? 'selected' : ''}`;
+      btn.innerText = DAYS_KR[d];
+      btn.onclick = () => {
+        sup.days = sup.days.includes(d) ? sup.days.filter(x => x !== d) : [...sup.days, d];
+        saveData(); renderDetailDays();
+      };
+      container.appendChild(btn);
+    });
   }
 
   function showHome() {
@@ -310,37 +455,56 @@
     const sup = suppliers.find(s => s.id === currentSupId);
     const list = document.getElementById('item-list');
     list.innerHTML = '';
-
     if (sup.items.length === 0) {
       list.innerHTML = '<p style="text-align:center; color:var(--subtext); padding:30px 0;">등록된 품목이 없습니다. 아래에서 추가해 주세요.</p>';
       return;
     }
-
     sup.items.forEach(item => {
       const row = document.createElement('div');
       row.className = 'item-row';
       row.innerHTML = `
-        <div class="item-info">
-          <div class="item-name">${item.name}</div>
-          <div class="item-unit">단위: ${item.unit || '개'}</div>
-        </div>
+        <div class="item-info"><div class="item-name">${item.name}</div><div class="item-unit">단위: ${item.unit || '개'}</div></div>
         <div class="qty-controls">
           <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
           <span class="qty-val" style="color:${item.qty > 0 ? '#60a5fa' : '#fff'}">${item.qty}</span>
           <button class="qty-btn plus" onclick="changeQty('${item.id}', 1)">+</button>
-          <button class="del-item" onclick="deleteItem('${item.id}')">✕</button>
+          <button class="edit-item" onclick="openEditModal('${item.id}')" title="수정">✎</button>
+          <button class="del-item" onclick="deleteItem('${item.id}')" title="삭제">✕</button>
         </div>
       `;
       list.appendChild(row);
     });
   }
 
+  function openEditModal(itemId) {
+    editingItemId = itemId;
+    const sup = suppliers.find(s => s.id === currentSupId);
+    const item = sup.items.find(i => i.id === itemId);
+    document.getElementById('edit-item-name').value = item.name;
+    document.getElementById('edit-item-unit').value = item.unit || '';
+    document.getElementById('edit-modal').style.display = 'flex';
+  }
+
+  function closeEditModal() {
+    editingItemId = null;
+    document.getElementById('edit-modal').style.display = 'none';
+  }
+
+  function saveEditedItem() {
+    const name = document.getElementById('edit-item-name').value.trim();
+    const unit = document.getElementById('edit-item-unit').value.trim() || '개';
+    if (!name) return alert('품목명을 입력하세요.');
+    const sup = suppliers.find(s => s.id === currentSupId);
+    const item = sup.items.find(i => i.id === editingItemId);
+    item.name = name; item.unit = unit;
+    saveData(); closeEditModal(); renderItems();
+  }
+
   function changeQty(itemId, delta) {
     const sup = suppliers.find(s => s.id === currentSupId);
     const item = sup.items.find(i => i.id === itemId);
     item.qty = Math.max(0, item.qty + delta);
-    saveData();
-    renderItems();
+    saveData(); renderItems();
   }
 
   function addItem() {
@@ -349,80 +513,61 @@
     const name = nameInput.value.trim();
     const unit = unitInput.value.trim() || '개';
     if (!name) return alert('품목명을 입력하세요.');
-
     const sup = suppliers.find(s => s.id === currentSupId);
     sup.items.push({ id: 'i_' + Date.now(), name, unit, qty: 0 });
-    nameInput.value = '';
-    unitInput.value = '';
-    saveData();
-    renderItems();
+    nameInput.value = ''; unitInput.value = '';
+    saveData(); renderItems();
   }
 
   function deleteItem(itemId) {
     if (!confirm('이 품목을 삭제할까요?')) return;
     const sup = suppliers.find(s => s.id === currentSupId);
     sup.items = sup.items.filter(i => i.id !== itemId);
-    saveData();
-    renderItems();
+    saveData(); renderItems();
   }
 
   function deleteCurrentSupplier() {
     if (!confirm('이 거래처를 삭제할까요?')) return;
     suppliers = suppliers.filter(s => s.id !== currentSupId);
-    saveData();
-    showHome();
+    saveData(); showHome();
   }
 
   function resetCurrentQty() {
     const sup = suppliers.find(s => s.id === currentSupId);
     sup.items.forEach(i => i.qty = 0);
     sup.ordered = false;
-    saveData();
-    renderItems();
+    saveData(); renderItems();
   }
 
   function resetAllOrders() {
     if (!confirm('모든 거래처의 수량과 발주완료 표시를 초기화할까요?')) return;
-    suppliers.forEach(sup => {
-      sup.ordered = false;
-      sup.items.forEach(i => i.qty = 0);
-    });
-    saveData();
-    renderHome();
+    suppliers.forEach(sup => { sup.ordered = false; sup.items.forEach(i => i.qty = 0); });
+    saveData(); renderHome();
   }
 
   function copyOrderText() {
     const sup = suppliers.find(s => s.id === currentSupId);
     const selected = sup.items.filter(i => i.qty > 0);
     if (selected.length === 0) return alert('주문할 품목의 수량을 1개 이상 선택해 주세요.');
-
     let text = '';
     if (sup.lang === 'KR') {
       text += storeNameKR ? `안녕하세요, ${storeNameKR}입니다.\n\n` : `안녕하세요.\n\n`;
-      selected.forEach(i => {
-        text += `- ${i.name}: ${i.qty}${i.unit}\n`;
-      });
+      selected.forEach(i => { text += `- ${i.name}: ${i.qty}${i.unit}\n`; });
       text += `\n감사합니다.`;
       if (selectedStaff) text += `\n${selectedStaff}`;
       if (storeNameKR) text += `\n${storeNameKR}`;
     } else {
       text += `Order for tomorrow:\n\n`;
-      selected.forEach(i => {
-        text += `- ${i.name}: ${i.qty} ${i.unit}\n`;
-      });
+      selected.forEach(i => { text += `- ${i.name}: ${i.qty} ${i.unit}\n`; });
       text += `\nThank you.`;
       if (selectedStaff) text += `\n${selectedStaff}`;
       if (storeNameEN) text += `\n${storeNameEN}`;
     }
-
     navigator.clipboard.writeText(text).then(() => {
-      sup.ordered = true;
-      saveData();
-      showToast();
+      sup.ordered = true; saveData(); showToast();
     }).catch(() => {
       prompt('아래 텍스트를 복사하세요:', text);
-      sup.ordered = true;
-      saveData();
+      sup.ordered = true; saveData();
     });
   }
 
