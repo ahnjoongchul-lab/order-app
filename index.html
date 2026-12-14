@@ -24,11 +24,21 @@
   .btn-sm { background: #2c2c2c; color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
   .btn-sm:active { opacity: 0.7; }
 
-  .store-box { background: var(--card); padding: 12px; border-radius: 10px; margin-bottom: 16px; display: flex; gap: 8px; align-items: center; border: 1px solid var(--border); }
+  .store-box { background: var(--card); padding: 12px; border-radius: 10px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--border); }
+  .store-row { display: flex; gap: 8px; }
   .store-field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
   .store-field label { font-size: 0.75rem; color: var(--subtext); }
   .store-field input { width: 100%; background: #121212; border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 0.95rem; }
   
+  /* 발송자 선택 영역 */
+  .staff-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .staff-chip { display: inline-flex; align-items: center; gap: 6px; background: #2a2a2a; border: 1px solid var(--border); color: #ddd; padding: 7px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
+  .staff-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .staff-del { font-size: 0.75rem; opacity: 0.7; padding-left: 2px; }
+  .staff-add-row { display: flex; gap: 6px; margin-top: 4px; }
+  .staff-add-row input { flex: 1; background: #121212; border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; }
+  .staff-add-row button { background: #333; color: #fff; border: 1px solid var(--border); padding: 0 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; }
+
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
   .supplier-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; position: relative; transition: 0.15s; }
   .supplier-card.has-items { border-color: var(--primary); background: var(--card-active); }
@@ -82,13 +92,24 @@
   </header>
 
   <div class="store-box">
-    <div class="store-field">
-      <label>매장명 (KR)</label>
-      <input type="text" id="store-name-kr" onchange="saveStoreNames()">
+    <div class="store-row">
+      <div class="store-field">
+        <label>매장명 (KR)</label>
+        <input type="text" id="store-name-kr" onchange="saveSettings()">
+      </div>
+      <div class="store-field">
+        <label>Store Name (EN)</label>
+        <input type="text" id="store-name-en" onchange="saveSettings()">
+      </div>
     </div>
+
     <div class="store-field">
-      <label>Store Name (EN)</label>
-      <input type="text" id="store-name-en" onchange="saveStoreNames()">
+      <label>발송자 선택 (터치하여 선택/해제)</label>
+      <div id="staff-chips" class="staff-chips"></div>
+      <div class="staff-add-row">
+        <input type="text" id="new-staff-name" placeholder="직원 이름 추가 (예: Charles)">
+        <button onclick="addStaff()">+ 추가</button>
+      </div>
     </div>
   </div>
 
@@ -163,12 +184,15 @@
 
   let suppliers = JSON.parse(localStorage.getItem('rest_suppliers')) || DEFAULT_DATA;
   let storeNameKR = localStorage.getItem('rest_store_name_kr') || '한우리';
-  let storeNameEN = localStorage.getItem('rest_store_name_en') || 'hanwoori';
+  let storeNameEN = localStorage.getItem('rest_store_name_en') || 'Hanwoori';
+  let staffList = JSON.parse(localStorage.getItem('rest_staff_list')) || ['Charles'];
+  let selectedStaff = localStorage.getItem('rest_selected_staff') || 'Charles';
   let currentSupId = null;
 
   function init() {
     document.getElementById('store-name-kr').value = storeNameKR;
     document.getElementById('store-name-en').value = storeNameEN;
+    renderStaff();
     renderHome();
   }
 
@@ -176,11 +200,56 @@
     localStorage.setItem('rest_suppliers', JSON.stringify(suppliers));
   }
 
-  function saveStoreNames() {
+  function saveSettings() {
     storeNameKR = document.getElementById('store-name-kr').value.trim();
     storeNameEN = document.getElementById('store-name-en').value.trim();
     localStorage.setItem('rest_store_name_kr', storeNameKR);
     localStorage.setItem('rest_store_name_en', storeNameEN);
+    localStorage.setItem('rest_staff_list', JSON.stringify(staffList));
+    localStorage.setItem('rest_selected_staff', selectedStaff);
+  }
+
+  function renderStaff() {
+    const container = document.getElementById('staff-chips');
+    container.innerHTML = '';
+    staffList.forEach(name => {
+      const chip = document.createElement('div');
+      chip.className = `staff-chip ${selectedStaff === name ? 'active' : ''}`;
+      chip.onclick = () => selectStaff(name);
+      chip.innerHTML = `
+        <span>${selectedStaff === name ? '✔ ' : ''}${name}</span>
+        <span class="staff-del" onclick="deleteStaff(event, '${name}')">✕</span>
+      `;
+      container.appendChild(chip);
+    });
+  }
+
+  function selectStaff(name) {
+    selectedStaff = (selectedStaff === name) ? '' : name;
+    saveSettings();
+    renderStaff();
+  }
+
+  function addStaff() {
+    const input = document.getElementById('new-staff-name');
+    const name = input.value.trim();
+    if (!name) return alert('추가할 직원 이름을 입력하세요.');
+    if (!staffList.includes(name)) {
+      staffList.push(name);
+    }
+    selectedStaff = name;
+    input.value = '';
+    saveSettings();
+    renderStaff();
+  }
+
+  function deleteStaff(event, name) {
+    event.stopPropagation();
+    if (!confirm(`'${name}' 이름을 목록에서 삭제할까요?`)) return;
+    staffList = staffList.filter(s => s !== name);
+    if (selectedStaff === name) selectedStaff = '';
+    saveSettings();
+    renderStaff();
   }
 
   function renderHome() {
@@ -334,12 +403,16 @@
         text += `- ${i.name}: ${i.qty}${i.unit}\n`;
       });
       text += `\n감사합니다.`;
+      if (selectedStaff) text += `\n${selectedStaff}`;
+      if (storeNameKR) text += `\n${storeNameKR}`;
     } else {
       text += `Order for tomorrow:\n\n`;
       selected.forEach(i => {
         text += `- ${i.name}: ${i.qty} ${i.unit}\n`;
       });
       text += `\nThank you.`;
+      if (selectedStaff) text += `\n${selectedStaff}`;
+      if (storeNameEN) text += `\n${storeNameEN}`;
     }
 
     navigator.clipboard.writeText(text).then(() => {
