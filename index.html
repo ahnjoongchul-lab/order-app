@@ -141,6 +141,9 @@
       </select>
       <button onclick="addSupplier()">추가</button>
     </div>
+    <div class="rule-input-row">
+      <input type="tel" id="new-sup-phone" style="flex:1;" placeholder="문자 받을 번호 (선택, 예: 0412345678)">
+    </div>
     <div style="font-size:0.78rem; color:var(--subtext);">주문 넣는 요일 선택:</div>
     <div id="new-sup-days" class="day-select-group"></div>
     <div class="rule-input-row">
@@ -158,6 +161,10 @@
   </div>
 
   <div class="detail-rule-box">
+    <div class="rule-input-row">
+      <span style="font-size:0.8rem; color:var(--subtext); white-space:nowrap;">📱 문자번호:</span>
+      <input type="tel" id="detail-sup-phone" style="flex:1;" placeholder="예: 0412345678 (입력시 문자 바로열림)" onchange="updateSupplierRule()">
+    </div>
     <div style="font-size:0.78rem; color:var(--subtext);">📅 주문 넣는 요일 (터치하여 변경):</div>
     <div id="detail-sup-days" class="day-select-group"></div>
     <div class="rule-input-row">
@@ -176,8 +183,9 @@
   </div>
 
   <div class="action-bar">
-    <button class="btn-reset" onclick="resetCurrentQty()">수량 리셋</button>
-    <button class="btn-copy" onclick="sendOrder()">📤 주문하기</button>
+    <button class="btn-reset" onclick="resetCurrentQty()">리셋</button>
+    <button class="btn-copy" style="background:#2563eb;" onclick="sendSMS()">💬 문자전송</button>
+    <button class="btn-copy" onclick="sendOrder()">📤 카톡/공유</button>
   </div>
 </div>
 
@@ -219,7 +227,7 @@
 
   const DEFAULT_DATA = new Array(
     {
-      id: 'sup_1', name: 'sofresh', lang: 'KR', ordered: false,
+      id: 'sup_1', name: 'sofresh', lang: 'KR', ordered: false, phone: '',
       days: new Array(1, 2, 3, 4, 5, 6, 0), cutoff: '', deliveryNote: '다음날 배송',
       items: new Array(
         { id: 'i1', name: '양파', unit: '망', qty: 0 },
@@ -228,7 +236,7 @@
       )
     },
     {
-      id: 'sup_2', name: 'cowrock', lang: 'EN', ordered: false,
+      id: 'sup_2', name: 'cowrock', lang: 'EN', ordered: false, phone: '',
       days: new Array(1, 2, 3, 4, 5), cutoff: '13:00', deliveryNote: '13:00 전 주문시 익일배송',
       items: new Array(
         { id: 'i4', name: 'Chicken Thigh', unit: 'box', qty: 0 },
@@ -237,7 +245,7 @@
       )
     },
     {
-      id: 'sup_3', name: 'CA', lang: 'KR', ordered: false,
+      id: 'sup_3', name: 'CA', lang: 'KR', ordered: false, phone: '',
       days: new Array(0, 2, 4), cutoff: '', deliveryNote: '월·수·금 배송',
       items: new Array(
         { id: 'i7', name: '간장 (18L)', unit: '통', qty: 0 },
@@ -246,7 +254,7 @@
       )
     },
     {
-      id: 'sup_4', name: '자연농장', lang: 'KR', ordered: false,
+      id: 'sup_4', name: '자연농장', lang: 'KR', ordered: false, phone: '',
       days: new Array(0, 3), cutoff: '', deliveryNote: '일 주문→월 / 수 주문→목',
       items: new Array(
         { id: 'i10', name: '계란 (특란)', unit: '판', qty: 0 },
@@ -261,6 +269,7 @@
     if (!Array.isArray(s.days)) s.days = new Array(1, 2, 3, 4, 5, 6, 0);
     if (typeof s.cutoff !== 'string') s.cutoff = '';
     if (typeof s.deliveryNote !== 'string') s.deliveryNote = '';
+    if (typeof s.phone !== 'string') s.phone = '';
   });
 
   let storeNameKR = localStorage.getItem('rest_store_name_kr') || '한우리';
@@ -422,15 +431,17 @@
   function addSupplier() {
     const nameInput = document.getElementById('new-sup-name');
     const langSelect = document.getElementById('new-sup-lang');
+    const phoneInput = document.getElementById('new-sup-phone');
     const cutoffInput = document.getElementById('new-sup-cutoff');
     const noteInput = document.getElementById('new-sup-note');
     const name = nameInput.value.trim();
     if (!name) return alert('거래처 이름을 입력하세요.');
     suppliers.push({
       id: 'sup_' + Date.now(), name: name, lang: langSelect.value, ordered: false,
-      days: newSupSelectedDays.slice(), cutoff: cutoffInput.value, deliveryNote: noteInput.value.trim(), items: new Array()
+      phone: phoneInput.value.trim(), days: newSupSelectedDays.slice(),
+      cutoff: cutoffInput.value, deliveryNote: noteInput.value.trim(), items: new Array()
     });
-    nameInput.value = ''; cutoffInput.value = ''; noteInput.value = '';
+    nameInput.value = ''; phoneInput.value = ''; cutoffInput.value = ''; noteInput.value = '';
     saveData(); renderHome();
   }
 
@@ -438,6 +449,7 @@
     currentSupId = id;
     const sup = suppliers.find(s => s.id === id);
     document.getElementById('detail-title').innerText = `${sup.name} (${sup.lang})`;
+    document.getElementById('detail-sup-phone').value = sup.phone || '';
     document.getElementById('detail-sup-cutoff').value = sup.cutoff || '';
     document.getElementById('detail-sup-note').value = sup.deliveryNote || '';
     document.getElementById('home-view').style.display = 'none';
@@ -447,6 +459,7 @@
 
   function updateSupplierRule() {
     const sup = suppliers.find(s => s.id === currentSupId);
+    sup.phone = document.getElementById('detail-sup-phone').value.trim();
     sup.cutoff = document.getElementById('detail-sup-cutoff').value;
     sup.deliveryNote = document.getElementById('detail-sup-note').value.trim();
     saveData();
@@ -570,10 +583,7 @@
     saveData(); renderHome();
   }
 
-  function sendOrder() {
-    const sup = suppliers.find(s => s.id === currentSupId);
-    const selected = sup.items.filter(i => i.qty > 0);
-    if (selected.length === 0) return alert('주문할 품목의 수량을 1개 이상 선택해 주세요.');
+  function buildOrderMessage(sup, selected) {
     let text = '';
     if (sup.lang === 'KR') {
       text += storeNameKR ? `안녕하세요, ${storeNameKR}입니다.\n\n` : `안녕하세요.\n\n`;
@@ -588,18 +598,43 @@
       if (selectedStaff) text += `\n${selectedStaff}`;
       if (storeNameEN) text += `\n${storeNameEN}`;
     }
+    return text;
+  }
+
+  function sendSMS() {
+    const sup = suppliers.find(s => s.id === currentSupId);
+    const selected = sup.items.filter(i => i.qty > 0);
+    if (selected.length === 0) return alert('주문할 품목의 수량을 1개 이상 선택해 주세요.');
+    const text = buildOrderMessage(sup, selected);
 
     sup.ordered = true;
     saveData();
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
 
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).catch(() => {});
-    }
+    const cleanPhone = (sup.phone || '').replace(/[^0-9+]/g, '');
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const sep = isIOS ? '&' : '?';
+    const smsUrl = cleanPhone
+      ? `sms:${cleanPhone}${sep}body=${encodeURIComponent(text)}`
+      : `sms:${sep}body=${encodeURIComponent(text)}`;
+
+    window.location.href = smsUrl;
+  }
+
+  function sendOrder() {
+    const sup = suppliers.find(s => s.id === currentSupId);
+    const selected = sup.items.filter(i => i.qty > 0);
+    if (selected.length === 0) return alert('주문할 품목의 수량을 1개 이상 선택해 주세요.');
+    const text = buildOrderMessage(sup, selected);
+
+    sup.ordered = true;
+    saveData();
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
 
     if (navigator.share) {
       navigator.share({ text: text }).catch(() => {});
     } else {
-      showToast('주문 내역이 복사되었습니다! 카톡이나 문자에 붙여넣으세요.');
+      showToast('주문 내역이 복사되었습니다! 카톡에 붙여넣으세요.');
     }
   }
 
@@ -614,7 +649,7 @@
 
   function exportSettingsData() {
     const cleanSuppliers = suppliers.map(s => ({
-      id: s.id, name: s.name, lang: s.lang, ordered: false,
+      id: s.id, name: s.name, lang: s.lang, ordered: false, phone: s.phone || '',
       days: s.days, cutoff: s.cutoff, deliveryNote: s.deliveryNote,
       items: s.items.map(i => ({ id: i.id, name: i.name, unit: i.unit, qty: 0 }))
     }));
@@ -632,35 +667,3 @@
   function importSettingsData() {
     const raw = document.getElementById('sync-input').value.trim();
     if (!raw) return alert('전달받은 설정 코드를 붙여넣어 주세요.');
-    try {
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed.suppliers)) throw new Error('Invalid format');
-      if (!confirm('현재 폰의 거래처와 품목 목록을 전달받은 설정으로 덮어쓸까요?')) return;
-      suppliers = parsed.suppliers;
-      if (parsed.kr) storeNameKR = parsed.kr;
-      if (parsed.en) storeNameEN = parsed.en;
-      if (Array.isArray(parsed.staff)) staffList = parsed.staff;
-      saveData();
-      saveSettings();
-      document.getElementById('store-name-kr').value = storeNameKR;
-      document.getElementById('store-name-en').value = storeNameEN;
-      renderStaff();
-      renderHome();
-      closeSyncModal();
-      showToast('설정이 성공적으로 적용되었습니다!');
-    } catch (e) {
-      alert('올바르지 않은 설정 코드입니다. 카톡으로 받은 코드 전체를 빠짐없이 복사했는지 확인해 주세요.');
-    }
-  }
-
-  function showToast(msg) {
-    const toast = document.getElementById('toast');
-    if (msg) toast.innerText = msg;
-    toast.style.display = 'block';
-    setTimeout(() => { toast.style.display = 'none'; }, 2500);
-  }
-
-  init();
-</script>
-</body>
-</html>
