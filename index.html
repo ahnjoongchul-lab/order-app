@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>레스토랑 발주 매니저</title>
+<title>한우리 발주 매니저</title>
 <style>
   :root {
     --bg: #121212;
@@ -15,7 +15,6 @@
     --primary: #3b82f6;
     --success: #10b981;
     --danger: #ef4444;
-    --warn: #f59e0b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 80px; }
@@ -26,7 +25,9 @@
   .btn-sm:active { opacity: 0.7; }
 
   .store-box { background: var(--card); padding: 12px; border-radius: 10px; margin-bottom: 16px; display: flex; gap: 8px; align-items: center; border: 1px solid var(--border); }
-  .store-box input { flex: 1; background: #121212; border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 0.95rem; }
+  .store-field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .store-field label { font-size: 0.75rem; color: var(--subtext); }
+  .store-field input { width: 100%; background: #121212; border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 0.95rem; }
   
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
   .supplier-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; position: relative; transition: 0.15s; }
@@ -81,8 +82,14 @@
   </header>
 
   <div class="store-box">
-    <span style="font-size:0.85rem; color:var(--subtext);">매장명:</span>
-    <input type="text" id="store-name" placeholder="주문 문자 상단 매장명 입력" onchange="saveStoreName()">
+    <div class="store-field">
+      <label>매장명 (KR)</label>
+      <input type="text" id="store-name-kr" onchange="saveStoreNames()">
+    </div>
+    <div class="store-field">
+      <label>Store Name (EN)</label>
+      <input type="text" id="store-name-en" onchange="saveStoreNames()">
+    </div>
   </div>
 
   <div id="supplier-grid" class="grid"></div>
@@ -155,11 +162,13 @@
   ];
 
   let suppliers = JSON.parse(localStorage.getItem('rest_suppliers')) || DEFAULT_DATA;
-  let storeName = localStorage.getItem('rest_store_name') || '';
+  let storeNameKR = localStorage.getItem('rest_store_name_kr') || '한우리';
+  let storeNameEN = localStorage.getItem('rest_store_name_en') || 'hanwoori';
   let currentSupId = null;
 
   function init() {
-    document.getElementById('store-name').value = storeName;
+    document.getElementById('store-name-kr').value = storeNameKR;
+    document.getElementById('store-name-en').value = storeNameEN;
     renderHome();
   }
 
@@ -167,9 +176,11 @@
     localStorage.setItem('rest_suppliers', JSON.stringify(suppliers));
   }
 
-  function saveStoreName() {
-    storeName = document.getElementById('store-name').value.trim();
-    localStorage.setItem('rest_store_name', storeName);
+  function saveStoreNames() {
+    storeNameKR = document.getElementById('store-name-kr').value.trim();
+    storeNameEN = document.getElementById('store-name-en').value.trim();
+    localStorage.setItem('rest_store_name_kr', storeNameKR);
+    localStorage.setItem('rest_store_name_en', storeNameEN);
   }
 
   function renderHome() {
@@ -316,19 +327,15 @@
     const selected = sup.items.filter(i => i.qty > 0);
     if (selected.length === 0) return alert('주문할 품목의 수량을 1개 이상 선택해 주세요.');
 
-    const now = new Date();
-    const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
-    const headerStore = storeName ? `[${storeName}] ` : '';
-    
     let text = '';
     if (sup.lang === 'KR') {
-      text += `${headerStore}발주 요청 (${dateStr})\n\n`;
+      text += storeNameKR ? `안녕하세요, ${storeNameKR}입니다.\n\n` : `안녕하세요.\n\n`;
       selected.forEach(i => {
         text += `- ${i.name}: ${i.qty}${i.unit}\n`;
       });
       text += `\n감사합니다.`;
     } else {
-      text += `${headerStore}Order Request (${dateStr})\n\n`;
+      text += `Order for tomorrow:\n\n`;
       selected.forEach(i => {
         text += `- ${i.name}: ${i.qty} ${i.unit}\n`;
       });
