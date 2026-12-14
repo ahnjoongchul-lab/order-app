@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>레스토랑 발주 매니저</title>
+<style>
+  :root {
+    --bg: #121212;
+    --card: #1e1e1e;
+    --card-active: #252d3a;
+    --border: #333;
+    --text: #f5f5f5;
+    --subtext: #aaa;
+    --primary: #3b82f6;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 80px; }
+  
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  .btn-sm { background: #2c2c2c; color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
+  .btn-sm:active { opacity: 0.7; }
+
+  .store-box { background: var(--card); padding: 12px; border-radius: 10px; margin-bottom: 16px; display: flex; gap: 8px; align-items: center; border: 1px solid var(--border); }
+  .store-box input { flex: 1; background: #121212; border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 0.95rem; }
+  
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .supplier-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; position: relative; transition: 0.15s; }
+  .supplier-card.has-items { border-color: var(--primary); background: var(--card-active); }
+  .supplier-card.ordered { border-color: var(--success); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .lang-badge { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #333; color: #ddd; }
+  .lang-badge.EN { background: #1d4ed8; color: #fff; }
+  .lang-badge.KR { background: #047857; color: #fff; }
+  .status-badge { font-size: 0.75rem; color: var(--success); font-weight: 600; }
+  .supplier-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .item-count { font-size: 0.85rem; color: var(--subtext); }
+
+  /* Detail View */
+  #detail-view { display: none; }
+  .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .back-btn { background: none; border: none; color: var(--primary); font-size: 1rem; font-weight: 600; cursor: pointer; }
+  
+  .item-row { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); }
+  .item-info { flex: 1; }
+  .item-name { font-size: 1rem; font-weight: 600; }
+  .item-unit { font-size: 0.8rem; color: var(--subtext); }
+  
+  .qty-controls { display: flex; align-items: center; gap: 10px; }
+  .qty-btn { width: 34px; height: 34px; border-radius: 8px; border: none; background: #333; color: #fff; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  .qty-btn.plus { background: var(--primary); }
+  .qty-val { min-width: 24px; text-align: center; font-size: 1.1rem; font-weight: 700; }
+
+  .add-form { display: flex; gap: 6px; margin-top: 16px; background: var(--card); padding: 10px; border-radius: 10px; border: 1px solid var(--border); }
+  .add-form input, .add-form select { background: #121212; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 6px; font-size: 0.9rem; }
+  .add-form input[name="name"] { flex: 2; min-width: 0; }
+  .add-form input[name="unit"] { flex: 1; min-width: 0; }
+  .add-form button { background: var(--primary); color: #fff; border: none; padding: 0 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+
+  .action-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #181818; padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 10px; max-width: 600px; margin: 0 auto; }
+  .btn-copy { flex: 2; background: var(--success); color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .btn-reset { flex: 1; background: #333; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; }
+  
+  .del-item { background: none; border: none; color: var(--danger); margin-left: 10px; font-size: 0.85rem; cursor: pointer; padding: 4px; }
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--success); color: #fff; padding: 10px 20px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; display: none; z-index: 999; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">주문 내역이 복사되었습니다!</div>
+
+<!-- 홈 화면 (거래처 목록) -->
+<div id="home-view">
+  <header>
+    <h1>📦 거래처별 발주 관리</h1>
+    <button class="btn-sm" onclick="resetAllOrders()">전체 초기화</button>
+  </header>
+
+  <div class="store-box">
+    <span style="font-size:0.85rem; color:var(--subtext);">매장명:</span>
+    <input type="text" id="store-name" placeholder="주문 문자 상단 매장명 입력" onchange="saveStoreName()">
+  </div>
+
+  <div id="supplier-grid" class="grid"></div>
+
+  <div class="add-form">
+    <input type="text" id="new-sup-name" name="name" placeholder="새 거래처 이름">
+    <select id="new-sup-lang">
+      <option value="KR">KR (한국어)</option>
+      <option value="EN">EN (영어)</option>
+    </select>
+    <button onclick="addSupplier()">추가</button>
+  </div>
+</div>
+
+<!-- 상세 화면 (품목 및 수량 체크) -->
+<div id="detail-view">
+  <div class="detail-header">
+    <button class="back-btn" onclick="showHome()">← 거래처 목록</button>
+    <h2 id="detail-title" style="font-size:1.2rem;"></h2>
+    <button class="btn-sm" style="color:var(--danger);" onclick="deleteCurrentSupplier()">업체삭제</button>
+  </div>
+
+  <div id="item-list"></div>
+
+  <div class="add-form">
+    <input type="text" id="new-item-name" name="name" placeholder="새 품목명 (예: 양파 / Chicken)">
+    <input type="text" id="new-item-unit" name="unit" placeholder="단위 (box, kg)">
+    <button onclick="addItem()">추가</button>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn-reset" onclick="resetCurrentQty()">수량 리셋</button>
+    <button class="btn-copy" onclick="copyOrderText()">📋 주문 내역 복사</button>
+  </div>
+</div>
+<script>
+  const DEFAULT_DATA = [
+    {
+      id: 'sup_1', name: 'sofresh', lang: 'KR', ordered: false,
+      items: [
+        { id: 'i1', name: '양파', unit: '망', qty: 0 },
+        { id: 'i2', name: '대파', unit: '단', qty: 0 },
+        { id: 'i3', name: '마늘', unit: 'kg', qty: 0 }
+      ]
+    },
+    {
+      id: 'sup_2', name: 'cowrock', lang: 'EN', ordered: false,
+      items: [
+        { id: 'i4', name: 'Chicken Thigh', unit: 'box', qty: 0 },
+        { id: 'i5', name: 'Beef Chuck Roll', unit: 'kg', qty: 0 },
+        { id: 'i6', name: 'Pork Belly', unit: 'box', qty: 0 }
+      ]
+    },
+    {
+      id: 'sup_3', name: 'CA', lang: 'KR', ordered: false,
+      items: [
+        { id: 'i7', name: '간장 (18L)', unit: '통', qty: 0 },
+        { id: 'i8', name: '식용유 (20L)', unit: '통', qty: 0 },
+        { id: 'i9', name: '설탕', unit: '포', qty: 0 }
+      ]
+    },
+    {
+      id: 'sup_4', name: '자연농장', lang: 'KR', ordered: false,
+      items: [
+        { id: 'i10', name: '계란 (특란)', unit: '판', qty: 0 },
+        { id: 'i11', name: '배추', unit: '망', qty: 0 },
+        { id: 'i12', name: '무', unit: '박스', qty: 0 }
+      ]
+    }
+  ];
+
+  let suppliers = JSON.parse(localStorage.getItem('rest_suppliers')) || DEFAULT_DATA;
+  let storeName = localStorage.getItem('rest_store_name') || '';
+  let currentSupId = null;
+
+  function init() {
+    document.getElementById('store-name').value = storeName;
+    renderHome();
+  }
+
+  function saveData() {
+    localStorage.setItem('rest_suppliers', JSON.stringify(suppliers));
+  }
+
+  function saveStoreName() {
+    storeName = document.getElementById('store-name').value.trim();
+    localStorage.setItem('rest_store_name', storeName);
+  }
+
+  function renderHome() {
+    const grid = document.getElementById('supplier-grid');
+    grid.innerHTML = '';
+    suppliers.forEach(sup => {
+      const selectedCount = sup.items.filter(i => i.qty > 0).length;
+      const card = document.createElement('div');
+      card.className = `supplier-card ${selectedCount > 0 ? 'has-items' : ''} ${sup.ordered ? 'ordered' : ''}`;
+      card.onclick = () => openSupplier(sup.id);
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="lang-badge ${sup.lang}">${sup.lang}</span>
+          ${sup.ordered ? '<span class="status-badge">✔ 발주완료</span>' : ''}
+        </div>
+        <div class="supplier-name">${sup.name}</div>
+        <div class="item-count">${selectedCount > 0 ? `<strong style="color:#60a5fa;">${selectedCount}개 선택됨</strong>` : `총 ${sup.items.length}개 품목`}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function addSupplier() {
+    const nameInput = document.getElementById('new-sup-name');
+    const langSelect = document.getElementById('new-sup-lang');
+    const name = nameInput.value.trim();
+    if (!name) return alert('거래처 이름을 입력하세요.');
+    
+    suppliers.push({
+      id: 'sup_' + Date.now(),
+      name: name,
+      lang: langSelect.value,
+      ordered: false,
+      items: []
+    });
+    nameInput.value = '';
+    saveData();
+    renderHome();
+  }
+
+  function openSupplier(id) {
+    currentSupId = id;
+    const sup = suppliers.find(s => s.id === id);
+    document.getElementById('detail-title').innerText = `${sup.name} (${sup.lang})`;
+    document.getElementById('home-view').style.display = 'none';
+    document.getElementById('detail-view').style.display = 'block';
+    renderItems();
+  }
+
+  function showHome() {
+    currentSupId = null;
+    document.getElementById('detail-view').style.display = 'none';
+    document.getElementById('home-view').style.display = 'block';
+    renderHome();
+  }
+
+  function renderItems() {
+    const sup = suppliers.find(s => s.id === currentSupId);
+    const list = document.getElementById('item-list');
+    list.innerHTML = '';
+
+    if (sup.items.length === 0) {
+      list.innerHTML = '<p style="text-align:center; color:var(--subtext); padding:30px 0;">등록된 품목이 없습니다. 아래에서 추가해 주세요.</p>';
+      return;
+    }
+
+    sup.items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${item.name}</div>
+          <div class="item-unit">단위: ${item.unit || '개'}</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+          <span class="qty-val" style="color:${item.qty > 0 ? '#60a5fa' : '#fff'}">${item.qty}</span>
+          <button class="qty-btn plus" onclick="changeQty('${item.id}', 1)">+</button>
+          <button class="del-item" onclick="deleteItem('${item.id}')">✕</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function changeQty(itemId, delta) {
+    const sup = suppliers.find(s => s.id === currentSupId);
+    const item = sup.items.find(i => i.id === itemId);
+    item.qty = Math.max(0, item.qty + delta);
+    saveData();
+    renderItems();
+  }
+
+  function addItem() {
+    const nameInput = document.getElementById('new-item-name');
+    const unitInput = document.getElementById('new-item-unit');
+    const name = nameInput.value.trim();
+    const unit = unitInput.value.trim() || '개';
+    if (!name) return alert('품목명을 입력하세요.');
+
+    const sup = suppliers.find(s => s.id === currentSupId);
+    sup.items.push({ id: 'i_' + Date.now(), name, unit, qty: 0 });
+    nameInput.value = '';
+    unitInput.value = '';
+    saveData();
+    renderItems();
+  }
+
+  function deleteItem(itemId) {
+    if (!confirm('이 품목을 삭제할까요?')) return;
+    const sup = suppliers.find(s => s.id === currentSupId);
+    sup.items = sup.items.filter(i => i.id !== itemId);
+    saveData();
+    renderItems();
+  }
+
+  function deleteCurrentSupplier() {
+    if (!confirm('이 거래처를 삭제할까요?')) return;
+    suppliers = suppliers.filter(s => s.id !== currentSupId);
+    saveData();
+    showHome();
+  }
+
+  function resetCurrentQty() {
+    const sup = suppliers.find(s => s.id === currentSupId);
+    sup.items.forEach(i => i.qty = 0);
+    sup.ordered = false;
+    saveData();
+    renderItems();
+  }
+
+  function resetAllOrders() {
+    if (!confirm('모든 거래처의 수량과 발주완료 표시를 초기화할까요?')) return;
+    suppliers.forEach(sup => {
+      sup.ordered = false;
+      sup.items.forEach(i => i.qty = 0);
+    });
+    saveData();
+    renderHome();
+  }
+
+  function copyOrderText() {
+    const sup = suppliers.find(s => s.id === currentSupId);
+    const selected = sup.items.filter(i => i.qty > 0);
+    if (selected.length === 0) return alert('주문할 품목의 수량을 1개 이상 선택해 주세요.');
+
+    const now = new Date();
+    const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
+    const headerStore = storeName ? `[${storeName}] ` : '';
+    
+    let text = '';
+    if (sup.lang === 'KR') {
+      text += `${headerStore}발주 요청 (${dateStr})\n\n`;
+      selected.forEach(i => {
+        text += `- ${i.name}: ${i.qty}${i.unit}\n`;
+      });
+      text += `\n감사합니다.`;
+    } else {
+      text += `${headerStore}Order Request (${dateStr})\n\n`;
+      selected.forEach(i => {
+        text += `- ${i.name}: ${i.qty} ${i.unit}\n`;
+      });
+      text += `\nThank you.`;
+    }
+
+    navigator.clipboard.writeText(text).then(() => {
+      sup.ordered = true;
+      saveData();
+      showToast();
+    }).catch(() => {
+      prompt('아래 텍스트를 복사하세요:', text);
+      sup.ordered = true;
+      saveData();
+    });
+  }
+
+  function showToast() {
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2000);
+  }
+
+  init();
+</script>
+</body>
+</html>
