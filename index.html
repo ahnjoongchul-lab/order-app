@@ -177,7 +177,7 @@
 
   <div class="action-bar">
     <button class="btn-reset" onclick="resetCurrentQty()">수량 리셋</button>
-    <button class="btn-copy" onclick="copyOrderText()">📋 주문 내역 복사</button>
+    <button class="btn-copy" onclick="sendOrder()">📤 주문하기</button>
   </div>
 </div>
 
@@ -570,7 +570,7 @@
     saveData(); renderHome();
   }
 
-  function copyOrderText() {
+  function sendOrder() {
     const sup = suppliers.find(s => s.id === currentSupId);
     const selected = sup.items.filter(i => i.qty > 0);
     if (selected.length === 0) return alert('주문할 품목의 수량을 1개 이상 선택해 주세요.');
@@ -588,12 +588,19 @@
       if (selectedStaff) text += `\n${selectedStaff}`;
       if (storeNameEN) text += `\n${storeNameEN}`;
     }
-    navigator.clipboard.writeText(text).then(() => {
-      sup.ordered = true; saveData(); showToast('주문 내역이 복사되었습니다!');
-    }).catch(() => {
-      prompt('아래 텍스트를 복사하세요:', text);
-      sup.ordered = true; saveData();
-    });
+
+    sup.ordered = true;
+    saveData();
+
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+
+    if (navigator.share) {
+      navigator.share({ text: text }).catch(() => {});
+    } else {
+      showToast('주문 내역이 복사되었습니다! 카톡이나 문자에 붙여넣으세요.');
+    }
   }
 
   function openSyncModal() {
